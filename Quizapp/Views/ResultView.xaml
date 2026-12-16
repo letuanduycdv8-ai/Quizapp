@@ -18,7 +18,7 @@
                     <DataTemplate>
                         <Border Background="White" Padding="16" Margin="0,0,0,10" CornerRadius="8">
                             <StackPanel>
-                                <TextBlock Text="{Binding Position, StringFormat=Câu {0}}" FontWeight="Bold" Foreground="#1E5AA8"/>
+                                <TextBlock Text="{Binding Position, StringFormat='Câu {0}'}" FontWeight="Bold" Foreground="#1E5AA8"/>
                                 <TextBlock Text="{Binding QuestionText}" TextWrapping="Wrap" Margin="0,6"/>
                                 <TextBlock Text="{Binding StatusText}" FontWeight="Bold" Margin="0,4"/>
                                 <TextBlock Text="{Binding CorrectAnswerText}" Foreground="#287A45"/>

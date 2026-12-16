@@ -43,7 +43,6 @@
             </GroupBox>
             <GroupBox Grid.Row="5" Header="Kết quả kiểm tra file" Padding="12" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="Không có lỗi dữ liệu." Foreground="Green" Visibility="{Binding HasIssues, Converter={x:Static BooleanBoxes.FalseBox}}"/>
                     <ItemsControl ItemsSource="{Binding Issues}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

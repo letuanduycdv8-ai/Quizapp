@@ -51,25 +51,42 @@ public sealed class TextQuestionParser : IQuestionParser
             if (text.Length == 0)
             {
                 issues.Add(new ImportIssue(
-                    IssueSeverity.Warning,
+                    IssueSeverity.Error,
                     current.Number,
                     $"Câu hỏi {current.Number} không có nội dung."));
+                current.IsInvalid = true;
             }
 
             if (current.Options.Count < 2)
             {
                 issues.Add(new ImportIssue(
-                    IssueSeverity.Warning,
+                    IssueSeverity.Error,
                     current.Number,
                     $"Câu hỏi {current.Number} có ít hơn 2 phương án."));
+                current.IsInvalid = true;
             }
 
-            questions.Add(new Question(
-                current.Number,
-                text,
-                current.Options
-                    .Select(o => new Option(o.Key, o.Text.ToString().Trim()))
-                    .ToList()));
+            foreach (OptionBuilder option in current.Options)
+            {
+                if (option.Text.Length == 0)
+                {
+                    issues.Add(new ImportIssue(
+                        IssueSeverity.Error,
+                        current.Number,
+                        $"Câu hỏi {current.Number}: phương án {option.Key} không có nội dung."));
+                    current.IsInvalid = true;
+                }
+            }
+
+            if (!current.IsInvalid)
+            {
+                questions.Add(new Question(
+                    current.Number,
+                    text,
+                    current.Options
+                        .Select(o => new Option(o.Key, o.Text.ToString().Trim()))
+                        .ToList()));
+            }
 
             current = null;
             currentOption = null;
@@ -140,9 +157,11 @@ public sealed class TextQuestionParser : IQuestionParser
                     if (current.Options.Any(o => o.Key == key))
                     {
                         issues.Add(new ImportIssue(
-                            IssueSeverity.Warning,
+                            IssueSeverity.Error,
                             current.Number,
-                            $"Câu hỏi {current.Number} có nhãn phương án {key} bị trùng."));
+                            $"Câu hỏi {current.Number} có nhãn phương án {key} bị trùng; phương án trùng đã bị bỏ qua."));
+                        current.IsInvalid = true;
+                        continue;
                     }
 
                     currentOption = new OptionBuilder(
@@ -154,14 +173,15 @@ public sealed class TextQuestionParser : IQuestionParser
                 }
 
                 // Giống phương án nhưng nhãn không hỗ trợ (vd "Б."): không im lặng nuốt.
+                issues.Add(new ImportIssue(
+                    IssueSeverity.Error,
+                    current?.Number,
+                    current is null
+                        ? $"Phương án có nhãn '{label}' không được hỗ trợ (chỉ A–H): {Shorten(line)}."
+                        : $"Câu hỏi {current.Number}: nhãn phương án '{label}' không được hỗ trợ (chỉ A–H): {Shorten(line)}."));
                 if (current != null)
-                {
-                    issues.Add(new ImportIssue(
-                        IssueSeverity.Warning,
-                        current.Number,
-                        $"Câu hỏi {current.Number}: dòng \"{Shorten(line)}\" trông như phương án " +
-                        $"nhưng nhãn '{label}' không được hỗ trợ (chỉ A–H); đã nối vào nội dung."));
-                }
+                    current.IsInvalid = true;
+                continue;
             }
 
             // 3) Còn lại: dòng nối tiếp của nội dung hiện tại.
@@ -220,6 +240,7 @@ public sealed class TextQuestionParser : IQuestionParser
         public int Number { get; }
         public StringBuilder Text { get; }
         public List<OptionBuilder> Options { get; } = new();
+        public bool IsInvalid { get; set; }
 
         public QuestionBuilder(int number, string text)
         {

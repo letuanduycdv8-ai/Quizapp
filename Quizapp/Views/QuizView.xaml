@@ -17,13 +17,16 @@
                 <DataTemplate>
                     <Border Background="White" CornerRadius="10" Padding="18" Margin="0,0,0,12" Width="900">
                         <StackPanel>
-                            <TextBlock Text="{Binding Position, StringFormat=Câu {0}}" FontWeight="Bold" Foreground="#1E5AA8" FontSize="16"/>
+                            <TextBlock Text="{Binding Position, StringFormat='Câu {0}'}" FontWeight="Bold" Foreground="#1E5AA8" FontSize="16"/>
                             <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="16" Margin="0,8,0,12"/>
                             <ItemsControl ItemsSource="{Binding Options}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,5" FontSize="14">
-                                            <TextBlock Text="{Binding Key, StringFormat={}{0}. }" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Key}" FontWeight="Bold" Margin="0,0,6,0"/>
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                                            </StackPanel>
                                         </CheckBox>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

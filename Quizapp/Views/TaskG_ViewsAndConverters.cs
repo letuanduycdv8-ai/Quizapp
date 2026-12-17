@@ -49,6 +49,19 @@ namespace QuizApp.Views
         public MainWindow()
         {
             InitializeComponent();
+
+            var dialogs = new QuizApp.Services.DialogService();
+            var files = new QuizApp.Services.FileDialogService();
+            var importer = new QuizApp.Services.QuizImportService(
+                new QuizApp.Services.DocumentTextReader(),
+                new QuizApp.Services.TextQuestionParser(),
+                new QuizApp.Services.AnswerKeyParser());
+
+            DataContext = new MainViewModel(
+                importer,
+                files,
+                dialogs,
+                () => new QuizApp.Services.DispatcherTimerAdapter());
         }
 
         // Việc duy nhất ngoài InitializeComponent: hỏi xác nhận khi đang làm bài dở.

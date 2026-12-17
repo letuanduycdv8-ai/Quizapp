@@ -1,0 +1,58 @@
+﻿<UserControl x:Class="QuizApp.Views.StartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Margin="0,0,0,22">
+                <TextBlock Text="QUIZAPP" FontSize="30" FontWeight="Bold" Foreground="#183153"/>
+                <TextBlock Text="Nhập câu hỏi và đáp án để bắt đầu bài kiểm tra." FontSize="14" Foreground="#5B6573" Margin="0,6,0,0"/>
+            </StackPanel>
+            <GroupBox Grid.Row="1" Header="File câu hỏi" Padding="12" Margin="0,0,0,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Chọn file..." Command="{Binding BrowseQuestionsCommand}" Padding="18,7" Margin="10,0,0,0"/>
+                    <TextBox Text="{Binding QuestionsPath, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" VerticalContentAlignment="Center" Padding="8"/>
+                </DockPanel>
+            </GroupBox>
+            <GroupBox Grid.Row="2" Header="File đáp án" Padding="12" Margin="0,0,0,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Chọn file..." Command="{Binding BrowseAnswersCommand}" Padding="18,7" Margin="10,0,0,0"/>
+                    <TextBox Text="{Binding AnswersPath, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" VerticalContentAlignment="Center" Padding="8"/>
+                </DockPanel>
+            </GroupBox>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,4,0,14">
+                <Button Content="Nhập / kiểm tra dữ liệu" Command="{Binding ImportCommand}" Padding="18,9" Margin="0,0,10,0"/>
+                <TextBlock Text="{Binding ImportSummary}" VerticalAlignment="Center" Foreground="#34445A"/>
+            </StackPanel>
+            <GroupBox Grid.Row="4" Header="Cài đặt bài thi" Padding="12" Margin="0,0,0,14">
+                <WrapPanel VerticalAlignment="Center">
+                    <CheckBox Content="Thi có giới hạn thời gian" IsChecked="{Binding IsTimedMode}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Thời gian (phút):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="65" Text="{Binding TimeLimitMinutes, UpdateSourceTrigger=PropertyChanged}" Padding="5"/>
+                    <CheckBox Content="Đảo thứ tự câu hỏi" IsChecked="{Binding ShuffleQuestions}" Margin="20,0,0,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Đảo thứ tự phương án" IsChecked="{Binding ShuffleOptions}" Margin="20,0,0,0" VerticalAlignment="Center"/>
+                </WrapPanel>
+            </GroupBox>
+            <GroupBox Grid.Row="5" Header="Kết quả kiểm tra file" Padding="12" Margin="0,0,0,14">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Issues}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,3" Foreground="#A33A32"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </GroupBox>
+            <Button Grid.Row="6" Content="BẮT ĐẦU LÀM BÀI" Command="{Binding StartCommand}" Padding="24,13" HorizontalAlignment="Left" FontWeight="Bold" Background="#1E5AA8" Foreground="White" MinWidth="220"/>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

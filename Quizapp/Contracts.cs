@@ -27,6 +27,26 @@ namespace QuizApp.Models
     /// <summary>Kết quả nhập file: Items chỉ gồm câu dùng được; có Error trong Issues nghĩa là file cần sửa.</summary>
     public record ImportResult(IReadOnlyList<QuizItem> Items, IReadOnlyList<ImportIssue> Issues);
 
+    /// <summary>Kết quả một câu sau khi nộp bài, dùng cho màn hình xem lại.</summary>
+    public record ReviewItem(
+        string QuestionText,
+        IReadOnlyList<Option> Options,
+        IReadOnlyList<string> UserKeys,
+        IReadOnlyList<string> CorrectKeys,
+        bool IsCorrect,
+        string? Explanation);
+
+    /// <summary>Kết quả tổng hợp của một phiên thi.</summary>
+    public record QuizResult(
+        int CorrectCount,
+        int WrongCount,
+        int BlankCount,
+        double Score,
+        IReadOnlyList<ReviewItem> ReviewItems)
+    {
+        public int TotalQuestions => ReviewItems.Count;
+    }
+
     public enum QuizMode { Untimed, Timed }
 }
 

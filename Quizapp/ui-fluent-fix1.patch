@@ -1,0 +1,42 @@
+diff --git a/Quizapp/Views/QuizView.xaml b/Quizapp/Views/QuizView.xaml
+index 926457e..972d248 100644
+--- a/Quizapp/Views/QuizView.xaml
++++ b/Quizapp/Views/QuizView.xaml
+@@ -78,6 +78,7 @@
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  ScrollViewer.CanContentScroll="True"
+                  VirtualizingPanel.IsVirtualizing="True"
++                 VirtualizingPanel.ScrollUnit="Pixel"
+                  VirtualizingPanel.VirtualizationMode="Recycling">
+             <ListBox.ItemsPanel>
+                 <ItemsPanelTemplate>
+@@ -87,7 +88,7 @@
+ 
+             <ListBox.ItemTemplate>
+                 <DataTemplate>
+-                    <ui:Card MaxWidth="940" HorizontalAlignment="Center" Padding="22" Margin="0,0,0,14">
++                    <ui:Card MaxWidth="940" HorizontalAlignment="Stretch" Padding="22" Margin="0,0,0,14">
+                         <StackPanel>
+                             <TextBlock Text="{Binding Position, StringFormat='Câu {0}'}" FontSize="17" FontWeight="SemiBold"
+                                        Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+diff --git a/Quizapp/Views/ResultView.xaml b/Quizapp/Views/ResultView.xaml
+index ca5cb6f..8866d47 100644
+--- a/Quizapp/Views/ResultView.xaml
++++ b/Quizapp/Views/ResultView.xaml
+@@ -129,6 +129,7 @@
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  ScrollViewer.CanContentScroll="True"
+                  VirtualizingPanel.IsVirtualizing="True"
++                 VirtualizingPanel.ScrollUnit="Pixel"
+                  VirtualizingPanel.VirtualizationMode="Recycling">
+             <ListBox.ItemsPanel>
+                 <ItemsPanelTemplate>
+@@ -138,7 +139,7 @@
+ 
+             <ListBox.ItemTemplate>
+                 <DataTemplate>
+-                    <ui:Card MaxWidth="940" HorizontalAlignment="Center" Padding="22" Margin="0,0,0,14">
++                    <ui:Card MaxWidth="940" HorizontalAlignment="Stretch" Padding="22" Margin="0,0,0,14">
+                         <StackPanel>
+                             <TextBlock Text="{Binding Position, StringFormat='Câu {0}'}" FontSize="17" FontWeight="SemiBold"
+                                        Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />

@@ -1,40 +1,187 @@
 ﻿<UserControl x:Class="QuizApp.Views.QuizView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <DockPanel Margin="24">
-        <Border DockPanel.Dock="Top" Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,14">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="NỘP BÀI" Command="{Binding SubmitCommand}" Padding="20,9" Background="#1E5AA8" Foreground="White" FontWeight="Bold"/>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding ProgressText}" FontSize="16" FontWeight="SemiBold" Margin="0,0,28,0"/>
-                    <TextBlock Text="{Binding TimerCaption}" Foreground="#667085" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding TimerText}" FontSize="18" FontWeight="Bold" Foreground="#183153"/>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <UserControl.Resources>
+        <!-- Viền/nền của thẻ phương án: đổi màu khi được chọn -->
+        <Style x:Key="OptionCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Thanh trạng thái cố định: tiến độ, đồng hồ, nộp bài -->
+        <ui:Card Grid.Row="0" Padding="18" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ProgressText}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,9" />
+                    <!-- Mode=OneWay bắt buộc: ProgressBar.Value mặc định TwoWay, mà AnsweredCount có setter private -->
+                    <ProgressBar Height="6" Minimum="0"
+                                 Maximum="{Binding TotalCount, Mode=OneWay}"
+                                 Value="{Binding AnsweredCount, Mode=OneWay}" />
                 </StackPanel>
-            </DockPanel>
-        </Border>
-        <ListBox x:Name="QuestionsListBox" ItemsSource="{Binding Questions}" BorderThickness="0" Background="Transparent">
+
+                <StackPanel Grid.Column="1" Margin="30,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TimerCaption}" FontSize="12" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{Binding TimerText}" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTimeLow}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+
+                <ui:Button Grid.Column="2" Content="NỘP BÀI" Appearance="Primary"
+                           Command="{Binding SubmitCommand}" Padding="22,11" VerticalAlignment="Center">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Send24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+            </Grid>
+        </ui:Card>
+
+        <!-- Danh sách câu hỏi (giữ tên QuestionsListBox: code-behind dùng ScrollIntoView) -->
+        <ListBox x:Name="QuestionsListBox" Grid.Row="1"
+                 ItemsSource="{Binding Questions}"
+                 ItemContainerStyle="{StaticResource BareListBoxItemStyle}"
+                 BorderThickness="0" Background="Transparent"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.CanContentScroll="True"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border Background="White" CornerRadius="10" Padding="18" Margin="0,0,0,12" Width="900">
+                    <ui:Card MaxWidth="940" HorizontalAlignment="Stretch" Padding="22" Margin="0,0,0,14">
                         <StackPanel>
-                            <TextBlock Text="{Binding Position, StringFormat='Câu {0}'}" FontWeight="Bold" Foreground="#1E5AA8" FontSize="16"/>
-                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="16" Margin="0,8,0,12"/>
+                            <TextBlock Text="{Binding Position, StringFormat='Câu {0}'}" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+
+                            <TextBlock Text="{Binding Text}" FontSize="16" FontWeight="Medium"
+                                       TextWrapping="Wrap" Margin="0,12,0,12" />
+
+                            <!-- Nhắc câu chọn nhiều đáp án -->
+                            <TextBlock Text="Chọn nhiều đáp án" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"
+                                       Foreground="{DynamicResource SystemAccentColorPrimaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMultiple}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
                             <ItemsControl ItemsSource="{Binding Options}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,5" FontSize="14">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Key}" FontWeight="Bold" Margin="0,0,6,0"/>
-                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
-                                            </StackPanel>
-                                        </CheckBox>
+                                        <Border Style="{StaticResource OptionCardStyle}">
+                                            <Grid>
+                                                <!-- Câu chọn MỘT: RadioButton -->
+                                                <RadioButton IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                             GroupName="{Binding DataContext.GroupName, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                             VerticalContentAlignment="Center"
+                                                             Padding="14" MinHeight="48" Background="Transparent">
+                                                    <RadioButton.Style>
+                                                        <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource {x:Type RadioButton}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding DataContext.IsMultiple, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </RadioButton.Style>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Key}" FontWeight="Bold"
+                                                                   Margin="0,0,14,0" VerticalAlignment="Top"
+                                                                   Style="{StaticResource OptionTextStyle}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap"
+                                                                   VerticalAlignment="Center"
+                                                                   Style="{StaticResource OptionTextStyle}" />
+                                                    </Grid>
+                                                </RadioButton>
+
+                                                <!-- Câu chọn NHIỀU: CheckBox -->
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                          VerticalContentAlignment="Center"
+                                                          Padding="14" MinHeight="48" Background="Transparent">
+                                                    <CheckBox.Style>
+                                                        <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding DataContext.IsMultiple, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </CheckBox.Style>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Key}" FontWeight="Bold"
+                                                                   Margin="0,0,14,0" VerticalAlignment="Top"
+                                                                   Style="{StaticResource OptionTextStyle}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap"
+                                                                   VerticalAlignment="Center"
+                                                                   Style="{StaticResource OptionTextStyle}" />
+                                                    </Grid>
+                                                </CheckBox>
+                                            </Grid>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                    </Border>
+                    </ui:Card>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
-    </DockPanel>
+    </Grid>
 </UserControl>

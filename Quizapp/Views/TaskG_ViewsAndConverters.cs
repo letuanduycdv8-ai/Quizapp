@@ -44,11 +44,14 @@ namespace QuizApp.Converters
 namespace QuizApp.Views
 {
     // ---------- MainWindow.xaml.cs ----------
-    public partial class MainWindow : Window
+    public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         public MainWindow()
         {
             InitializeComponent();
+
+            // Đồng bộ giao diện sáng/tối với Windows; Mica chỉ có tác dụng trên Windows 11.
+            Wpf.Ui.Appearance.SystemThemeWatcher.Watch(this, Wpf.Ui.Controls.WindowBackdropType.Mica);
 
             var dialogs = new QuizApp.Services.DialogService();
             var files = new QuizApp.Services.FileDialogService();
